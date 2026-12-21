@@ -1,0 +1,67 @@
+{
+  "version": "bank_training_execution_v141",
+  "training_authorized": false,
+  "authorization": {
+    "by": "user",
+    "scope": "full_dual_seed_ultralytics_3arch_18_jobs_50_epochs",
+    "at": "2026-12-02T14:47:47+08:00"
+  },
+  "run_id": "raw_bank_training_v141_ultra3arch_e50_20261202_144820",
+  "pilot_run_id": "traindev_pilot_v141",
+  "pilot_bank": "aerial",
+  "pilot_seed": 17,
+  "pilot_epochs": 20,
+  "pilot_val_interval": 5,
+  "pilot_eval_resolutions": [
+    480,
+    640,
+    800,
+    1280
+  ],
+  "device": "cuda:0",
+  "precision": "bfloat16",
+  "allow_tf32": true,
+  "cudnn_benchmark": true,
+  "gpu_memory_fraction": 0.85,
+  "physical_batch_candidates": [
+    4,
+    2,
+    1
+  ],
+  "ultralytics_batch_yolo": 8,
+  "ultralytics_batch_rtdetr": 2,
+  "ultralytics_workers": 2,
+  "effective_batch_images": 16,
+  "max_data_workers": 2,
+  "cpu_threads": 12,
+  "prefetch_factor": 2,
+  "pin_memory": true,
+  "minimum_free_RAM_GB": 2,
+  "minimum_free_disk_GB": 20,
+  "checkpoint_minutes": 10,
+  "progress_seconds": 10,
+  "queue_order": "first_seed_each_bank_and_architecture_then_remaining_seeds",
+  "maximum_job_restarts": 4,
+  "auto_register_completed_bank": false,
+  "run_target_evaluation": false,
+  "precision_by_architecture": {
+    "FCOS": "float32"
+  },
+  "physical_batch_cap_by_architecture": {
+    "FasterRCNN": 2,
+    "FCOS": 4,
+    "RetinaNet": 4
+  },
+  "quality_gate": {
+    "minimum_mAP50_95": 0.1,
+    "minimum_predictions": 1,
+    "require_finite_per_class_AP": true
+  },
+  "evaluation": {
+    "score_floor": 0.001,
+    "nms_iou": 0.5,
+    "max_det": 100,
+    "precision": "float32"
+  },
+  "ultralytics_amp": false
+}

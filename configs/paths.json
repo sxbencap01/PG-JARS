@@ -1,0 +1,21 @@
+{
+  "dataset_root": "D:/visdronedectection/dataset",
+  "coco_image_dir": "COCO/coco2017_yolo/images/val2017",
+  "bdd_image_dir": "BDD100K/bdd100k/images/100k/val",
+  "bdd_labels": "BDD100K/labels/det_20/det_val.json",
+  "exdark_dir": "ExDark/ExDark",
+  "voc2007_dir": "VOC2007/VOCdevkit/VOC2007",
+  "feature_weights": "assets/features/resnet18-f37072fd.pth",
+  "feature_weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+  "feature_extractor_protocol": {
+    "kind": "torchvision_resnet18_imagenet1k_frozen",
+    "upstream_scope": "imagenet1k_classification_only_no_detection_labels_or_target_eval",
+    "historical_detector_asset": false
+  },
+  "prediction_cache_root": "cache/v141_raw_predictions",
+  "exdark_raw_labels": "ExDark/source_official/groundtruth.zip",
+  "read_only_roots": [
+    "D:/visdronedectection/dataset"
+  ]
+}
+

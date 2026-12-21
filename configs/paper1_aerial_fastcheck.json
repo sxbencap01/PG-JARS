@@ -1,0 +1,357 @@
+{
+  "version": "V14.1_clean_fixed_bank",
+  "seed": 20261201,
+  "external_bdd": false,
+  "legacy_bank_comparison": false,
+  "feature_baselines": true,
+  "extended_modern_baselines": true,
+  "group_cal_cv": true,
+  "design_replicates": 12,
+  "external_design_replicates": 12,
+  "bootstrap_draws": 400,
+  "primary_budget": 256,
+  "innovations": {
+    "enabled": true,
+    "alphas": [
+      0.1,
+      0.2
+    ],
+    "tolerances_AP": [
+      0.0,
+      0.5,
+      1.0
+    ],
+    "practical_threshold_AP": 0.1,
+    "uavdt_attributes": true,
+    "scope": "retrospective_decision_diagnostics_no_policy_routing_no_eval_in_fit"
+  },
+  "budgets": [
+    64,
+    128,
+    256
+  ],
+  "primary_regime": "R_sensitivity",
+  "workers": 12,
+  "numerical_check_reps": 20,
+  "feature_mode": "NS_only",
+  "tie_order": [
+    "Unweighted",
+    "MarginalIW",
+    "Controlled_M",
+    "JointIW",
+    "Controlled_J"
+  ],
+  "historical_max_det": 500,
+  "historical_bootstrap_draws": 400,
+  "inference": {
+    "device": "auto",
+    "batch": 8,
+    "max_det": 100,
+    "score_floor": 0.001,
+    "nms_iou": 0.5,
+    "ignore_mode": "dataset_regions",
+    "precision": "float32",
+    "ultralytics_rect": false
+  },
+  "roles": {
+    "visdrone_cal_images": 650,
+    "uavdt_cal_images": 500,
+    "bdd_cal_images": 1000,
+    "bdd_eval_images": 2000,
+    "bdd_exclude_previous": true,
+    "exdark_cal_images": 1000,
+    "exdark_eval_images": 3000,
+    "voc2007_cal_images": 1000,
+    "voc2007_eval_images": 6000
+  },
+  "support_gate": {
+    "eval_GT_per_class": 200,
+    "eval_positive_groups_per_class": 20,
+    "eval_groups": 30,
+    "cal_positive_groups_per_class": 10
+  },
+  "feature_schema": {
+    "reference_size": 640,
+    "coarse_resolution_edges": [
+      1000,
+      1600,
+      2400
+    ],
+    "density_edges": [
+      10,
+      30,
+      50,
+      100,
+      200,
+      500
+    ],
+    "small_edges": [
+      0,
+      5,
+      15,
+      30,
+      60,
+      120
+    ],
+    "scale_edges": [
+      8,
+      16,
+      24,
+      32,
+      64,
+      96
+    ],
+    "image_bucket_side": "left",
+    "scale_bucket_side": "right"
+  },
+  "regimes": {
+    "S": {
+      "clip": [
+        0.0,
+        5.0
+      ],
+      "ess_ratio_min": 0.5,
+      "marginal_tv": {
+        "image_N": 0.03,
+        "GT_N": 0.03,
+        "GT_S": 0.03,
+        "GT_class": 0.03
+      },
+      "gt_mean_relative_band": 0.02,
+      "zero_share_absolute_band": 0.01,
+      "zero_weight_rule": "all_images"
+    },
+    "R_sensitivity": {
+      "clip": [
+        0.0,
+        5.0
+      ],
+      "ess_ratio_min": 0.25,
+      "marginal_tv": {
+        "image_N": 0.06,
+        "GT_N": 0.08,
+        "GT_S": 0.15,
+        "GT_class": 0.04
+      },
+      "gt_mean_relative_band": 0.05,
+      "zero_share_absolute_band": 0.02,
+      "zero_weight_rule": "all_images"
+    },
+    "R_stable_combo": {
+      "clip": [
+        0.0,
+        3.0
+      ],
+      "ess_ratio_min": 0.4,
+      "marginal_tv": {
+        "image_N": 0.06,
+        "GT_N": 0.08,
+        "GT_S": 0.15,
+        "GT_class": 0.04
+      },
+      "gt_mean_relative_band": 0.05,
+      "zero_share_absolute_band": 0.02,
+      "zero_weight_rule": "all_images",
+      "max_group_weight_multiplier": 3.0
+    }
+  },
+  "calibration": {
+    "equivalence_margin_AP": 0.1,
+    "pilot_outer": 20,
+    "pilot_bootstrap": 99,
+    "outer": 1000,
+    "bootstrap": 399,
+    "Cal_designs": 20,
+    "budget": 64,
+    "groups": [
+      16,
+      32,
+      128
+    ],
+    "target_mixes": [
+      0.5,
+      0.5833333333333334,
+      0.7
+    ],
+    "score_modes": [
+      "separated",
+      "overlap",
+      "finite_source_reweight",
+      "pipeline_metadata_reweight"
+    ],
+    "include_actual_external_group_count": true
+  },
+  "cases": {
+    "aerial_uavdt": {
+      "bank": "aerial",
+      "source_map": {
+        "4": 4,
+        "6": 6,
+        "9": 9
+      },
+      "target_map": {
+        "1": 4,
+        "2": 6,
+        "3": 9
+      },
+      "target_prediction_map": {
+        "4": 4,
+        "6": 6,
+        "9": 9
+      },
+      "panel": [
+        4,
+        6,
+        9
+      ],
+      "study_role": "support_stress_test"
+    }
+  },
+  "independent_solver_check_reps": 3,
+  "semantics_full_cases": [
+    "coco_visdrone",
+    "coco_voc2007"
+  ],
+  "primary_comparison": [
+    "CalResidualShrinkage",
+    "CalResShr_M"
+  ],
+  "primary_case": "aerial_uavdt",
+  "external_exdark": false,
+  "external_voc2007": false,
+  "ess_ablation": true,
+  "group_cal_sampling_sensitivity": true,
+  "training_enabled": false,
+  "study": "fixed_detector_bank_evaluation_and_selection",
+  "statistics": {
+    "estimand": "fixed_finite_Eval_random_Cal_design_mean",
+    "primary_test": "paired_t",
+    "primary_endpoints": [
+      "Gap"
+    ],
+    "success_rule": "all_primary_endpoints",
+    "sensitivity_tests_are_confirmatory": false,
+    "calibration_required_for_approximate_inference": true,
+    "practical_regret_margin_AP": 0.1,
+    "secondary_endpoints": [
+      "Score",
+      "Regret",
+      "MisSelectionRate"
+    ],
+    "minimum_practical_improvement_AP": {
+      "Gap": 0.1
+    },
+    "alpha": 0.05,
+    "regret_is_secondary": true,
+    "approximate_inference_calibration_verified": false
+  },
+  "protocol_access": {
+    "fit_roles": [
+      "ProxySource",
+      "TargetCalPool"
+    ],
+    "Eval_in_fit": false,
+    "training_enabled": false,
+    "selection_of_domains": "metadata_feasibility_not_Eval_AP",
+    "confirmation_status": "development_protocol_prior_V14_findings_known_independent_confirmation_unverified"
+  },
+  "preflight": {
+    "require_before_inference": true,
+    "retain_failed_designs": true,
+    "include_CV_fits": true,
+    "minimum_dose_span": 0.01,
+    "sensitivity_feature_modes": [
+      "coarse_RNS",
+      "NS_class_scale"
+    ],
+    "sensitivity_reps": [
+      0
+    ],
+    "require_primary_intervention": true,
+    "minimum_primary_success_fraction": 0.95
+  },
+  "cal_source_blend_alpha": 0.5,
+  "raw_bank": {
+    "enabled": true,
+    "output": "data/rebuilt_bank_v141",
+    "role_image_limits": {
+      "coco_control": {
+        "Source": 2500,
+        "Cal": 1000,
+        "Eval": 1500
+      },
+      "coco_exdark": {
+        "Source": 2500,
+        "Cal": 1000,
+        "Eval": 3000
+      },
+      "coco_voc2007": {
+        "Source": 2500,
+        "Cal": 1000,
+        "Eval": 6000
+      },
+      "coco_visdrone": {
+        "Source": 2500,
+        "Cal": 650,
+        "Eval": 1500
+      },
+      "aerial_uavdt": {
+        "Source": 2500,
+        "Cal": 500,
+        "Eval": 2000
+      },
+      "aitod_control": {
+        "Source": 2500,
+        "Cal": 1000,
+        "Eval": 3000
+      }
+    }
+  },
+  "primary_sampling": "image",
+  "run_namespace": "v141",
+  "cal_correction": {
+    "minimum_groups": 20,
+    "max_shrinkage": 0.75,
+    "draws": 128,
+    "common_shift_shrinkage": true,
+    "claim": "empirical_correlated_Cal_shrinkage_no_PPI_or_JS_guarantee",
+    "minimum_valid_draws": 20
+  },
+  "theory": {
+    "scope": "retrospective_diagnostics_only",
+    "deployable_routing": false,
+    "eta_thresholds": [],
+    "compute_aggregation_residual": true
+  },
+  "tasks": {
+    "source_near_tie_gap_AP": 1.0,
+    "source_only": true,
+    "target_adaptive_subsetting": false
+  },
+  "detector_evaluation_baselines": {
+    "enabled": false,
+    "methods": [
+      "PCR",
+      "BoS"
+    ],
+    "fit_role": "Source",
+    "no_Eval_labels_in_fit": true,
+    "unsupported_policy": "explicit_not_evaluable",
+    "meta_fit_min_groups": 10
+  },
+  "reporting": {
+    "complete_baselines_required": true,
+    "positive_results_not_required": true,
+    "all_primary_and_secondary_endpoints": true
+  },
+  "primary_task_scope": "complete_bank",
+  "primary_budgets_display": [
+    64,
+    256
+  ],
+  "models_file": "configs/models_aerial_fastcheck.json",
+  "fastcheck": {
+    "kind": "aerial_uavdt_12models_from_scratch_50ep",
+    "source_training_run": "raw_bank_training_v141_ultra3arch_e50_20261202_144820"
+  }
+}

@@ -1,0 +1,209 @@
+{
+  "version": "raw_bank_v141",
+  "dataset_root": "D:/visdronedectection/dataset",
+  "output": "data/rebuilt_bank_v141",
+  "seed": 20261201,
+  "workers": 8,
+  "initialization": "random_from_scratch",
+  "training_enabled": false,
+  "training_seeds": [
+    17,
+    29
+  ],
+  "architectures": [
+    "YOLO11s",
+    "YOLOv10s",
+    "RTDETR_L"
+  ],
+  "inference_resolutions": [
+    480,
+    640,
+    800,
+    1280
+  ],
+  "banks": {
+    "coco": "coco",
+    "aerial": "visdrone",
+    "aitod": "aitod"
+  },
+  "category_ids": {
+    "coco": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      27,
+      28,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      67,
+      70,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90
+    ],
+    "aerial": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "aitod": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ]
+  },
+  "role_weights": {
+    "TrainCore": 0.6,
+    "TrainDev": 0.1,
+    "Source": 0.15,
+    "Cal": 0.05,
+    "Eval": 0.1
+  },
+  "resolution_sensitivity_sizes": [
+    480,
+    640,
+    800,
+    1280
+  ],
+  "training_recipe": {
+    "epochs": 50,
+    "epochs_by_bank": {
+      "aerial": 50,
+      "aitod": 50,
+      "coco": 50
+    },
+    "train_core_max_images_by_bank": {
+      "coco": 15000
+    },
+    "train_dev_max_images_by_bank": {
+      "coco": 2500
+    },
+    "pilot_epochs": 20,
+    "optimizer": "AdamW_torchvision_and_ultralytics",
+    "torchvision_learning_rate": 0.0002,
+    "torchvision_weight_decay": 0.0001,
+    "torchvision_norm_layer": "GroupNorm",
+    "torchvision_train_min_sizes": [
+      480,
+      560,
+      640
+    ],
+    "torchvision_train_max_size": 800,
+    "torchvision_grad_clip_norm": 10.0,
+    "ultralytics_learning_rate": 0.001,
+    "rtdetr_learning_rate": 0.00015,
+    "effective_batch_images": 16,
+    "gradient_accumulation": "derive_from_physical_batch_to_keep_16",
+    "warmup_epochs": 5,
+    "schedule": "cosine_after_warmup",
+    "horizontal_flip_probability": 0.5,
+    "normalization": "GroupNorm_for_torchvision_from_scratch; native_for_ultralytics",
+    "ignore_policy": "mask_nonoverlapping_ignore_and_crowd_regions_during_training_retain_images",
+    "crowd_policy": "mask_nonoverlapping_crowd_regions_during_training_retain_images",
+    "checkpoint_selection": "highest_TrainDev_COCO_mAP_then_earliest_epoch",
+    "val_interval_epochs": 5,
+    "automatic_mixed_precision": true,
+    "pretrained_backbone": false,
+    "resume_from_historical_checkpoint": false,
+    "design_status": "V141_new_development_plan_no_result_inheritance",
+    "quality_gate": {
+      "minimum_mAP50_95": 0.1,
+      "minimum_predictions": 1,
+      "require_finite_per_class_AP": true
+    }
+  },
+  "image_cache_root": null,
+  "read_only_image_cache": true,
+  "confirmed_relations": [
+    {
+      "dataset": "exdark",
+      "left": "2015_05407.jpg",
+      "right": "2015_05227.jpg"
+    },
+    {
+      "dataset": "exdark",
+      "left": "2015_06478.jpg",
+      "right": "2015_06479.jpg"
+    }
+  ]
+}

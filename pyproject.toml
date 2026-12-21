@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paper1-v141"
+version = "0.3.0"
+description = "Independent, audited detector-comparison experiments for Paper 1"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26,<3", "scipy>=1.12,<2", "pandas>=2.2,<4", "cvxpy>=1.6,<2", "clarabel>=0.9,<1", "pycocotools>=2.0.10,<3", "matplotlib>=3.8,<4", "pillow>=10", "scikit-learn>=1.4,<2"]
+
+[project.optional-dependencies]
+inference = ["torch>=2.5,<2.6", "torchvision>=0.20,<0.21", "ultralytics==8.3.221"]
+test = ["pytest>=8", "pymupdf>=1.24"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

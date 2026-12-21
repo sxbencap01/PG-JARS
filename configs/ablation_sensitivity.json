@@ -1,0 +1,19 @@
+{
+  "base_run": "runs/pretrained_smoke_20261201_215634",
+  "base_config": "configs/paper1_pretrained.json",
+  "cases": ["coco_exdark", "coco_voc2007"],
+  "primary_budget": 256,
+  "budgets": [64, 128, 256],
+  "stability_regimes": {
+    "R_sensitivity": {"clip": [0.0, 5.0], "ess_ratio_min": 0.25, "max_group_weight_share": null},
+    "R_ess_040": {"clip": [0.0, 5.0], "ess_ratio_min": 0.40, "max_group_weight_share": null},
+    "R_ess_055": {"clip": [0.0, 5.0], "ess_ratio_min": 0.55, "max_group_weight_share": null},
+    "R_clip_3": {"clip": [0.0, 3.0], "ess_ratio_min": 0.25, "max_group_weight_share": null},
+    "R_clip_2": {"clip": [0.0, 2.0], "ess_ratio_min": 0.25, "max_group_weight_share": null},
+    "R_group_cap_3x": {"clip": [0.0, 5.0], "ess_ratio_min": 0.25, "max_group_weight_share": 0.0012},
+    "R_group_cap_2x": {"clip": [0.0, 5.0], "ess_ratio_min": 0.25, "max_group_weight_share": 0.0008},
+    "R_stable_combo": {"clip": [0.0, 3.0], "ess_ratio_min": 0.40, "max_group_weight_share": 0.0012}
+  },
+  "feature_modes": ["NS_only", "coarse_RNS", "NS_class_scale"],
+  "blend_alphas": [0.25, 0.5, 0.75]
+}
