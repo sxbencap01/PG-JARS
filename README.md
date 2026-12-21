@@ -110,7 +110,6 @@ If you use this codebase in your research, please cite:
 @article{su2026pgjars,
   title   = {Group-Adaptive Residual Shrinkage via Gated Joint Composition Matching for Budget-Constrained Object Detector Evaluation},
   author  = {Su, Xin and Zhang, Heng-Ru},
-  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence (submitted)},
   year    = {2026}
 }
 ```
