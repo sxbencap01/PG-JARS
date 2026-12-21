@@ -1,40 +1,118 @@
-# V14.1：固定检测器库的组成匹配、评价与选型
+# PG-JARS
 
-本版本从 V14 源码建立，旧 V14.1 已移至回收站。没有继承 V14 的检测器权重、训练检查点、实验结果、预测缓存、银行锁或成功结论。复制记录见 `audit/CLEAN_COPY_MANIFEST.json`。
+**Group-Adaptive Residual Shrinkage via Gated Joint Composition Matching for Budget-Constrained Object Detector Evaluation**
 
-研究问题是：对固定检测器库，通过 Source/Cal 的组成匹配能否改善目标性能估计、模型差距估计和选型？检测器只在建立银行时训练，评价方法之间不重新训练检测器。
+Official code repository for **PG-JARS** (*Pre-eval Gated Joint composition matching and group-Adaptive Residual Shrinkage*), an evaluation-blind, three-stage framework for estimating target-domain performance and selecting frozen object detectors under limited target annotation budgets ($B = 16\text{--}512$ labeled images), at identical target annotation and inference cost ($1.0\times$ forward pass per detector) to direct calibration (*DirectCal*).
 
-## 数据与输出边界
+> **Note:** This repository contains **core source code, configuration files, and tests only**. Datasets, pretrained weights, prediction caches, and experimental outputs are intentionally excluded.
 
-- 原始数据根目录：`D:/visdronedectection/dataset`，实验与训练管线只读。原图直接从该目录读取，不依赖 V14 图像缓存。
-- `tools/acquire_raw_data.py` 仅用于用户明确授权的缺失原件补充：下载到对应数据集目录，原子写入、不覆盖已有文件，记录公开来源、SHA-256 和 ZIP CRC；不从 YOLO 标签反推原始标注。
-- 原件不完整时明确报错；UAVDT 可直接读取已有 40,735 帧与官方 GT，无需重复下载完整图像包。AI-TOD 固定使用作者发布的 v1 标注。
-- 新元数据与切分：`data/rebuilt_bank_v141`；新训练：`training_runs/raw_bank_training_v141`；新权重：`assets/rebuilt_bank_v141`；新预测缓存：`cache/v141_raw_predictions`。
-- 唯一允许只读复用的模型资产是公开 ImageNet 分类特征提取器，身份由 `configs/paths.json` 的 SHA-256 固定；它不是 V14 检测器训练结果。
+---
 
-## 新协议
+## Method Overview
 
-主比较是 Controlled_J 对 Controlled_M；主案例 COCO→ExDark；主终点是完整银行 Gap，固定预算 256、R_sensitivity。Regret、实用误选率、Score 及 Source 定义的近并列任务属于次要分析。主检验固定为配对 t，报告实际效应、区间、零信号状态和至少 0.1 AP 的实用改善标准。固定有限 Eval 的 Cal 设计推断不等于独立目标域或训练种子的重复。
+Evaluating a bank of $M$ frozen object detectors $\mathcal{F} = \{f_1, \dots, f_M\}$ in a new deployment domain without a large labeled benchmark is challenging because dataset-level **Average Precision (AP)** is a non-decomposable functional computed from global detection rankings across all images:
 
-不再使用依赖 Eval 的 η 来路由策略，不声称相变阈值、PPI 无偏性、James–Stein 支配性或方差最优性。Cal 校正更名为 CalVarianceBlend / CalResidualShrinkage，组数不足 10 或联合有效 bootstrap 不足时记录回退。
+- **Direct calibration (*DirectCal*)** on a small target draw suffers high finite-sample variance and missing-class fallbacks.
+- **Unconditional source importance reweighting** is vulnerable to two failure modes: (i) **joint composition mismatch** when aligning only 1D count or scale marginals ignores 2D count–scale coupling, and (ii) **conditional-invariance violation** when severe appearance shifts (e.g., low light) or architecture mismatches alter relative detector performance within a stratum.
+- **Fixed-cap residual shrinkage** retains truncation bias when the calibration budget grows large.
 
-## 执行顺序
+PG-JARS addresses these limitations using only an out-of-sample labeled source pool $\mathcal{D}_S$ and a target calibration draw $\mathcal{D}_{\mathrm{Cal}}$ ($B$ images partitioned into $G$ independent operational/sequence groups), **strictly without accessing held-out evaluation data $\mathcal{D}_{\mathrm{Eval}}$**:
 
-1. 安装依赖；运行 `python tools/audit_workspace.py` 检查数据原件与版本隔离。
-2. `python tools/rebuild_bank.py prepare`：仅从原始标注重新构建新元数据与角色；原图只读。
-3. `python tools/rebuild_bank.py verify`，随后 `python tools/rebuild_bank.py plan`：生成 36 个训练任务、144 个推理配置。四个分辨率共享同一训练权重，不是四次独立训练。
-   数据接入复核可运行 `python tools/audit_native_data.py` 与 `python tools/check_metadata.py --output native_data_connection`，仅审计原件、图像和角色，不执行预测或训练。
-4. 训练默认关闭。需要执行时，先显式设置 `configs/train_bank.json` 的授权，再运行 `python tools/train_bank.py prepare` 和 `python tools/train_bank.py queue --run training_runs/raw_bank_training_v141`。本次重构没有执行这些训练。
-5. 训练质量门禁通过后，手动 `python tools/rebuild_bank.py register --receipts training_runs/raw_bank_training_v141/receipts`。零输出/近零 AP 模型不登记。
-6. `python run_paper1.py plan --run-id paper1_v141_clean` 只显示计划。
-7. 依次 prepare → integrity → designs → preflight → infer-source → freeze-tasks → infer-cal → fit → infer-eval → evaluate → oracle → semantics → calibration → figures → report。主干可用 `all` 执行，但会消耗大量资源；重构阶段没有执行。
+### Global Weighted AP
+Rather than averaging per-image AP scores (which alters the metric definition and breaks on empty-category images), source image weights $\mathbf{w}$ on the probability simplex are incorporated directly into the global cumulative TP/FP counts and recall denominator.
 
-推理前主干预必须通过可达性和距离跨度门禁；压力场景失败保留在全策略账本。Source/Cal 拟合和代理冻结完成后才读取 Eval 预测。新版本及新切分不自动恢复独立确认资格：当前确认状态保留为未核实。
+### Stage 1 — Controlled 2D Joint Composition Matching & Zero-Inference Screen
+- Normalizes images to a unified $640$-px grid and discretizes ground-truth boxes into 2D `(object count × instance scale)` strata.
+- Before running target detector inference, checks a metadata-only **support-vacuum screen** via the Scheffé total-variation lower bound on strata unobserved in $\mathcal{D}_S$.
+- Solves a strictly convex regularized quadratic program (QP) to obtain unique joint-matching weights $\mathbf{w}_J$, guarded by a **group effective sample size ($\mathrm{gESS}$)** feasibility threshold to prevent excessive weight concentration.
+- Produces two parallel source anchors: the unweighted anchor $\mathbf{a}_{\mathrm{Unw}}$ and the joint-matched anchor $\mathbf{a}_J$.
 
-## 训练与基线
+### Stage 2 — Pre-Evaluation Gating on Source and Calibration Data
+Using solely $(\mathcal{D}_S, \mathcal{D}_{\mathrm{Cal}})$, Stage 2 activates $\mathbf{a}_J$ only when both checks pass; otherwise it safely routes to $\mathbf{a}_{\mathrm{Unw}}$:
+1. **Directional scale-shift check (Rule 1):** Evaluates the directed Source-to-Cal coarse scale odds ratio $\mathrm{Flip}_{S\to\mathrm{Cal}}$ across the MS COCO small-object boundary ($32^2 = 1024\ \mathrm{px}^2$), requiring $\mathrm{Flip}_{S\to\mathrm{Cal}} \ge \tau_{\mathrm{flip}}$ ($\tau_{\mathrm{flip}} = 2.0$).
+2. **Centered contrast-residual check (Rule 2):** Removes uniform appearance-induced AP shifts using the centering projector $\mathbf{P} = \mathbf{I}_M - \frac{1}{M}\mathbf{1}_M\mathbf{1}_M^\top$, and verifies $\rho_{\mathrm{Cal}} = \|\mathbf{P}(\mathbf{y}^{\mathrm{Cal}} - \mathbf{a}_J)\|_2 / \|\mathbf{P}(\mathbf{y}^{\mathrm{Cal}} - \mathbf{a}_{\mathrm{Unw}})\|_2 \le \tau_\rho$ ($\tau_\rho = 0.70$), intercepting domains where conditional performance invariance breaks down.
 
-FCOS 使用 FP32 训练及 FP32 框解码；Torchvision 验证与最终推理采用统一阈值与 FP32 评分。Faster R-CNN 物理 batch 上限为 2。Ultralytics 不删除失败目录、不在恢复失败后悄悄从头训练，停止请求在当前 epoch 结束保存原生检查点后生效；官方声明 COCO AP 在统一 TrainDev 验证中选择快照。不同后端的梯度累积语义被明确记录，不声称更新轨迹完全相同。
+### Stage 3 — Group-Adaptive Empirical Residual Shrinkage
+- Decomposes the calibration residual $\mathbf{d} = \mathbf{y}^{\mathrm{Cal}} - \mathbf{a}_{\mathrm{gate}}$ orthogonally into a common level shift $\bar{d}\mathbf{1}_M$ and a centered contrast component $\mathbf{d}_\perp = \mathbf{P}\mathbf{d}$.
+- Estimates the calibration AP covariance $\widehat{\boldsymbol{\Sigma}}_{\mathrm{Cal}}$ via $N_{\mathrm{boot}} = 128$ fixed-weight group-cluster bootstrap draws (enabled when $G \ge G_{\min} = 20$ and $\mathbf{y}^{\mathrm{Cal}}$ is full-panel evaluable; safely falls back otherwise).
+- Shrinks the contrast residual with a monotonic, group-adaptive ceiling:
 
-PCR 与 BoS 已接入 Source/Cal 诊断、Source 元校准、代理冻结和支持子银行的统一比较。它们是 Torchvision 多类别协议适配版，不能冒充官方实验的精确复现；不支持的 NMS-free/后端保持不可评价。详见 `docs/检测器评价基线.md`。
+  $$\gamma_{\max}(G) = \frac{G}{G + c_0}, \quad c_0 = 25$$
 
-结果图和 Results/Discussion 由本次新实验表生成，包括全部经典基线和负结果；没有数据时拒绝生成数值结论。审计、差距与完整模块说明见 `docs/V14.1审计与重构说明.md`。
+  balancing low-budget variance reduction with asymptotic convergence as the number of independent calibration groups grows (reducing ceiling-induced contrast bias at rate $O(G^{-1})$ under bounded discrepancy).
+
+---
+
+## Summary of Main Empirical Findings
+
+- **Low-budget accuracy ($B = 64$):** Across 12 core benchmark–bank pairs, PG-JARS lowers pairwise AP-gap MAE on **11/12 tasks** (**9 Holm-significant**; **5/5 independent target domains**).
+- **High-budget convergence:** On nine-family ExDark at $B = 512$, the group-adaptive ceiling cuts fixed-cap truncation lag by **93%**.
+- **Model-selection utility:** Reduces Top-1 selection regret by **53%** on VOC2007 and **51%** on YOLO-World-v2 open-vocabulary detection.
+- **Mechanism & outer boundaries:** Matched-architecture controlled low-light experiments validate the necessity of pre-evaluation gating under appearance-driven invariance violation. Extensions demonstrate preliminary instance-segmentation generalization and clearly delineate outer applicability limits (tiny-object support vacuum, low-group aerial video streams with $G < 20$, and RGB-to-thermal cross-modal shifts).
+
+---
+
+## Repository Structure
+
+```text
+PG-JARS/
+├── src/paper1/        # Core PG-JARS implementation
+│   ├── optimization.py    # Regularized QP solver for joint/marginal weights & gESS checks
+│   ├── strategies.py      # Three-stage PG-JARS estimator, pre-eval gating, residual shrinkage
+│   ├── metrics.py         # Global weighted AP functional & pairwise gap/regret metrics
+│   ├── statistics.py      # Group-cluster bootstrap & paired inference
+│   ├── detector_baselines.py  # Comparison baselines (BoS, PCR, KMM, DC-IW, Sinkhorn OT, etc.)
+│   ├── calibration.py     # Calibration sampling & support checks
+│   ├── integrity.py       # Evaluation-blind isolation & leakage checks
+│   └── ...                # Dataset loaders, CLI, training & reporting modules
+├── tools/             # Reproducible experiment & audit scripts
+├── configs/           # Benchmark, model-bank, and protocol JSON configurations
+├── tests/             # Unit, gating, theory, and regression tests
+├── run_paper1.py      # Main pipeline CLI entrypoint
+├── pyproject.toml     # Python package metadata and dependencies
+├── SETUP.ps1          # Environment setup script (Windows PowerShell)
+├── RUN_ALL.ps1        # End-to-end execution helper
+└── START_TRAINING.ps1 # Detector-bank training helper
+```
+
+---
+
+## Installation & Verification
+
+Requires Python $\ge 3.10$.
+
+```bash
+pip install -e .
+# Optional extras:
+pip install -e ".[inference]"   # PyTorch, torchvision, ultralytics
+pip install -e ".[test]"        # pytest, PyMuPDF
+```
+
+Run the unit and gating test suite:
+
+```bash
+pytest
+```
+
+Preview an experiment plan without running inference:
+
+```bash
+python run_paper1.py plan --config configs/paper1_stage2_multidomain_12m.json
+```
+
+---
+
+## Citation
+
+If you use this codebase in your research, please cite:
+
+```bibtex
+@article{su2026pgjars,
+  title   = {Group-Adaptive Residual Shrinkage via Gated Joint Composition Matching for Budget-Constrained Object Detector Evaluation},
+  author  = {Su, Xin and Zhang, Heng-Ru},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence (submitted)},
+  year    = {2026}
+}
+```
+
+**Authors:** Xin Su (Southwest Petroleum University & Chengdu Aeronautic Polytechnic University) and Heng-Ru Zhang (Corresponding Author, Southwest Petroleum University).
